@@ -31,4 +31,10 @@ if (width > 1024 || height > 1024) {
 
 mkdirSync(outDir, { recursive: true });
 copyFileSync(source, dest);
-console.log(`wrote ${dest} (${bytes.length} bytes, ${width}x${height})`);
+// Read the copy back and compare it with the source byte for byte, so a
+// truncated or otherwise bad copy fails loudly instead of shipping.
+const written = readFileSync(dest);
+if (written.length !== bytes.length || !written.equals(bytes)) {
+  throw new Error(`copy to ${dest} does not match entry.png byte for byte`);
+}
+console.log(`wrote ${dest} (${bytes.length} bytes, ${width}x${height}, verified)`);
